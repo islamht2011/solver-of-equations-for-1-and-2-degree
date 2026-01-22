@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <title>IA – Équations & Assistant</title>
+  <style>
+    body {
+      font-family: 'Segoe UI', Tahoma, sans-serif;
+      margin: 0;
+      min-height: 100vh;
+      background: linear-gradient(rgba(180,0,0,0.85), rgba(120,0,0,0.9)),
+        url('https://www.transparenttextures.com/patterns/cubes.png');
+      color: white;
+    }
+    nav {
+      background: rgba(0,0,0,0.3);
+      padding: 15px;
+      text-align: center;
+    }
+    nav button {
+      margin: 0 10px;
+      padding: 10px 20px;
+      border-radius: 20px;
+      border: none;
+      font-size: 16px;
+      cursor: pointer;
+    }
+    .active {
+      background: white;
+      color: darkred;
+      font-weight: bold;
+    }
+    .page {
+      display: none;
+      padding: 40px;
+    }
+    .page.active {
+      display: block;
+    }
+    .container {
+      max-width: 650px;
+      margin: auto;
+      background: rgba(255,255,255,0.95);
+      color: black;
+      padding: 30px;
+      border-radius: 25px;
+      box-shadow: 0 15px 30px rgba(0,0,0,0.4);
+    }
+    h1 { text-align: center; color: darkred; }
+    input, textarea, button {
+      width: 100%;
+      padding: 12px;
+      margin: 10px 0;
+      font-size: 16px;
+      border-radius: 10px;
+      border: 2px solid darkred;
+    }
+    button {
+      background: darkred;
+      color: white;
+      font-weight: bold;
+    }
+    button:hover {
+      background: #8b0000;
+    }
+    .result {
+      margin-top: 15px;
+      padding: 15px;
+      background: #ffe5e5;
+      border-radius: 12px;
+    }
+    .chat {
+      background: #f9f9f9;
+      border-radius: 15px;
+      padding: 15px;
+      height: 250px;
+      overflow-y: auto;
+      margin-bottom: 10px;
+    }
+    .msg-user { color: darkred; font-weight: bold; }
+    .msg-ia { color: black; margin-bottom: 10px; }
+  </style>
+</head>
+<body>
+
+<nav>
+  <button class="active" onclick="showPage('math')">Équations</button>
+  <button onclick="showPage('ia')">Questionner l’IA</button>
+</nav>
+
+<div id="math" class="page active">
+  <div class="container">
+    <h1>IA – Résolution d’équations</h1>
+
+    <h3>Équation du 1er degré : ax + b = 0</h3>
+    <input type="number" id="a1" placeholder="a">
+    <input type="number" id="b1" placeholder="b">
+    <button onclick="solveFirstDegree()">Résoudre</button>
+
+    <h3>Équation du 2ème degré : ax² + bx + c = 0</h3>
+    <input type="number" id="a2" placeholder="a">
+    <input type="number" id="b2" placeholder="b">
+    <input type="number" id="c2" placeholder="c">
+    <button onclick="solveSecondDegree()">Résoudre et factoriser</button>
+
+    <div class="result" id="result"></div>
+  </div>
+</div>
+
+<div id="ia" class="page">
+  <div class="container">
+    <h1>Assistant IA (démo)</h1>
+    <div class="chat" id="chat"></div>
+    <textarea id="question" placeholder="Pose ta question ici..."></textarea>
+    <button onclick="askIA()">Envoyer</button>
+  </div>
+</div>
+
+<script>
+  function showPage(page) {
+    document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+    document.getElementById(page).classList.add('active');
+    document.querySelectorAll('nav button').forEach(b => b.classList.remove('active'));
+    event.target.classList.add('active');
+  }
+
+  function solveFirstDegree() {
+    const a = parseFloat(a1.value);
+    const b = parseFloat(b1.value);
+    if (a === 0) { result.innerHTML = 'a ne doit pas être nul'; return; }
+    result.innerHTML = `Solution : x = ${-b/a}`;
+  }
+
+  function solveSecondDegree() {
+    const a = parseFloat(a2.value);
+    const b = parseFloat(b2.value);
+    const c = parseFloat(c2.value);
+    if (a === 0) { result.innerHTML = 'a ne doit pas être nul'; return; }
+    const d = b*b - 4*a*c;
+    if (d > 0) {
+      const x1 = (-b - Math.sqrt(d))/(2*a);
+      const x2 = (-b + Math.sqrt(d))/(2*a);
+      result.innerHTML = `Δ=${d}<br>x₁=${x1}, x₂=${x2}`;
+    } else if (d === 0) {
+      const x0 = -b/(2*a);
+      result.innerHTML = `Δ=0<br>x=${x0}`;
+    } else {
+      result.innerHTML = `Δ=${d}<br>Pas de solution réelle`;
+    }
+  }
+
+  function askIA() {
+    const q = question.value.trim();
+    if (!q) return;
+    chat.innerHTML += `<div class='msg-user'>👤 ${q}</div>`;
+    chat.innerHTML += `<div class='msg-ia'>🤖 IA : Je suis une démo. Bientôt une vraie IA comme ChatGPT !</div>`;
+    question.value = '';
+    chat.scrollTop = chat.scrollHeight;
+  }
+</script>
+
+</body>
+</html>
